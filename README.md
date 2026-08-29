@@ -137,11 +137,21 @@ github-actions-ci-cd-runners/
 
 ### GitHub-Hosted Runner
 
-```yaml
-runs-on: ubuntu-latest
-```
+Created a GitHub Actions workflow using:
+
+`runs-on: ubuntu-latest`
+
+![GitHub Hosted Runner Success](screenshots/github-hosted-success.png)
+
+
 
 ### Self-Hosted Runner
+
+Configured an AWS EC2 Ubuntu instance as a GitHub Actions self-hosted runner.
+
+![Self Hosted Runner Online](screenshots/self-hosted-runner-online.png)
+
+![Self Hosted Runner Success](screenshots/self-hosted-success.png)
 
 ```yaml
 runs-on: [self-hosted, linux, x64]
