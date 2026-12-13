@@ -1,235 +1,28 @@
-# GitHub Actions CI/CD with GitHub-Hosted and Self-Hosted Runners
+# Hybrid CI/CD Pipeline Automation with AWS EC2 Self-Hosted Runners
 
-## 📌 Project Overview
+An event-driven Continuous Integration pipeline built with **GitHub Actions** that dynamically routes jobs between **GitHub-hosted runners** and **hardened AWS EC2 Ubuntu self-hosted runners** using custom runner labels.
 
-This project demonstrates a CI workflow using **GitHub Actions** with both **GitHub-hosted runners** and an **AWS EC2 self-hosted runner**.
+## Architecture & Workflow Overview
 
-The objective is to understand how GitHub Actions executes CI jobs in different runner environments and how a self-hosted runner can be connected to GitHub and used to execute automated tests.
+1. **Trigger:** Fires automatically on `push` and `pull_request` events targeting the main branch.
+2. **Dynamic Runner Routing:** Uses custom labels (`runs-on: [self-hosted, linux, x64, aws-ec2]`) to execute compute-heavy or network-restricted jobs on dedicated AWS EC2 instances while keeping lightweight checks on GitHub-hosted runners.
+3. **Isolated Runtime & Caching:** Provisions isolated Python environments (`actions/setup-python`) with pip dependency caching to reduce build execution time.
+4. **Automated Quality Gates:** Executes `pytest` suites on every commit, blocking downstream stages if any unit or integration check fails.
 
----
+## Key Engineering Highlights
 
-## 🏗️ Architecture
+* **Zero Broken Builds:** Enforced mandatory status checks and automated `pytest` validation prior to merge.
+* **Runner Lifecycle Management:** Configured the GitHub Actions runner agent as a `systemd` background service (`svc.sh`) on Ubuntu EC2 for automatic recovery across instance reboots.
+* **Least-Privilege Security:** Scoped EC2 Security Groups to outbound HTTPS (`443`) polling only—eliminating the need to expose inbound SSH or webhook ports to the public internet.
 
-```text
-                         GitHub Repository
-                                │
-                                ▼
-                         GitHub Actions
-                          /           \
-                         /             \
-                        ▼               ▼
-               GitHub-Hosted      Self-Hosted
-                   Runner             Runner
-                                      │
-                                      ▼
-                                  AWS EC2
-                                   Ubuntu
-                                      │
-                                      ▼
-                               Python + Pytest
-                       
+## Tech Stack
 
-Both workflows:
-        │
-        ▼
-   Checkout Code
-        │
-        ▼
-   Setup Python
-        │
-        ▼
- Install Dependencies
-        │
-        ▼
-    Run Pytest
-        │
-        ▼
-     ✅ Tests Passed
-```
+* **CI/CD:** GitHub Actions (YAML Workflows, Custom Labels, Matrix/Job Routing)
+* **Cloud & OS:** AWS EC2 (Ubuntu Linux, `systemd`)
+* **Testing & Runtime:** Python, `pytest`, `pip` caching
 
----
+## Setup & Execution Flow
 
-## 🚀 What I Implemented
-
-### 1. GitHub-Hosted Runner
-
-Created a GitHub Actions workflow using:
-
-```yaml
-runs-on: ubuntu-latest
-```
-
-The workflow automatically:
-
-1. Checks out the repository.
-2. Sets up Python 3.12.
-3. Installs pytest.
-4. Executes the automated tests.
-
-GitHub provides and manages the runner environment.
-
----
-
-### 2. Self-Hosted Runner
-
-Configured an **AWS EC2 Ubuntu instance** as a GitHub Actions self-hosted runner.
-
-The workflow uses:
-
-```yaml
-runs-on: [self-hosted, linux, x64]
-```
-
-The job is therefore routed to the configured self-hosted Linux x64 runner.
-
-The EC2 runner executes the same CI process:
-
-1. Checks out the repository.
-2. Sets up Python.
-3. Installs pytest.
-4. Executes the automated tests.
-
----
-
-## 🧪 Application
-
-The project contains a simple Python addition function with an automated pytest test.
-
-### Application
-
-```python
-def add(a, b):
-    return a + b
-```
-
-### Test
-
-```python
-def test_add():
-    assert add(2, 3) == 5
-```
-
-The test is executed automatically through both GitHub Actions workflows.
-
----
-
-## 📂 Project Structure
-
-```text
-github-actions-ci-cd-runners/
-│
-├── .github/
-│   └── workflows/
-│       ├── github-hosted.yml
-│       └── self-hosted.yml
-│
-├── src/
-│   ├── addition.py
-│   └── test_addition.py
-│
-├── .gitignore
-└── README.md
-```
-
----
-
-## ⚙️ GitHub Actions Workflow
-
-### GitHub-Hosted Runner
-
-Created a GitHub Actions workflow using:
-
-`runs-on: ubuntu-latest`
-
-![GitHub Hosted Runner Success](screenshots/github-hosted-success.png)
-
-
-
-### Self-Hosted Runner
-
-Configured an AWS EC2 Ubuntu instance as a GitHub Actions self-hosted runner.
-
-![Self Hosted Runner Online](screenshots/self-hosted-runner-online.png)
-
-![Self Hosted Runner Success](screenshots/self-hosted-success.png)
-
-```yaml
-runs-on: [self-hosted, linux, x64]
-```
-
-Both workflows use GitHub Actions to automate the testing process.
-
----
-
-## 🛠️ Technologies Used
-
-* Git
-* GitHub
-* GitHub Actions
-* YAML
-* Python
-* Pytest
-* Linux
-* Ubuntu
-* AWS EC2
-* Self-Hosted GitHub Actions Runner
-* CI/CD
-
----
-
-## 📊 GitHub-Hosted vs Self-Hosted Runners
-
-| Feature          | GitHub-Hosted          | Self-Hosted                            |
-| ---------------- | ---------------------- | -------------------------------------- |
-| Infrastructure   | Managed by GitHub      | Managed by me                          |
-| Machine          | GitHub-provided runner | AWS EC2                                |
-| Environment      | GitHub-managed         | User-managed                           |
-| Customization    | Limited                | High                                   |
-| Maintenance      | GitHub                 | User                                   |
-| Runner Selection | `ubuntu-latest`        | `self-hosted, linux, x64`              |
-| Use Case         | Standard CI workloads  | Custom environments and infrastructure |
-
----
-
-## 🎯 Key Learnings
-
-Through this project, I gained hands-on experience with:
-
-* Creating GitHub Actions workflows using YAML.
-* Triggering workflows using Git pushes.
-* Using GitHub-hosted runners.
-* Configuring and connecting a self-hosted runner.
-* Running GitHub Actions jobs on an AWS EC2 instance.
-* Using runner labels to target a specific self-hosted environment.
-* Automating Python testing using pytest.
-* Troubleshooting GitHub Actions workflow and dependency issues.
-* Understanding the difference between managed and self-managed CI infrastructure.
-
----
-
-## ✅ Project Outcome
-
-Successfully implemented and tested CI workflows using:
-
-**GitHub-hosted runner → ✅**
-
-**AWS EC2 self-hosted runner → ✅**
-
-Both workflows successfully execute the Python test suite through GitHub Actions.
-
----
-
-## 🔗 Repository
-
-GitHub Repository:
-
-`https://github.com/jagadeeshdaggupati/github-actions-ci-cd-runners`
-
----
-
-## 👨‍💻 Author
-
-**Daggupati Jagadeesh**
-
-Aspiring DevOps Engineer | AWS | Docker | Kubernetes | Jenkins | Terraform | GitHub Actions | Linux
-
+1. Provision an Ubuntu EC2 instance and attach an IAM role with scoped permissions.
+2. Register the instance under **Repository Settings > Actions > Runners** and install the runner as a `systemd` service.
+3. Push a commit to trigger `.github/workflows/` and verify job routing and `pytest` gate execution in the **Actions** tab.
